@@ -67,13 +67,19 @@ db.connect((err) => {
 // ======================
 // MIDDLEWARE AUTH
 // ======================
+// ======================
+// MIDDLEWARE AUTH
+// ======================
 const verifyToken = (req, res, next) => {
-  const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1];
+  const authHeader = req.headers['authorization'] || req.headers['Authorization']; // Dukung huruf besar/kecil
+  
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return res.status(401).json({ message: 'Token tidak ada atau format salah' });
+  }
 
-  if (!token) return res.status(401).json({ message: 'Token tidak ada' });
+  const token = authHeader.split(' ')[1];
 
-  jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
+  jwt.verify(token, process.env.JWT_SECRET || 'rahasia_default', (err, decoded) => {
     if (err) return res.status(403).json({ message: 'Token tidak valid' });
     req.userId = decoded.id;
     next();
