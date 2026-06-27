@@ -45,22 +45,29 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 // ======================
 // DATABASE
 // ======================
-const db = mysql.createConnection({
+// Ganti mysql.createConnection menjadi mysql.createPool
+const db = mysql.createPool({
   host: process.env.DB_HOST,
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
-  port: Number(process.env.DB_PORT), // Pastikan ada Number()
+  port: Number(process.env.DB_PORT),
   ssl: {
-    rejectUnauthorized: false       // Tambahkan baris ini untuk mengatasi SSL Railway
-  }
+    rejectUnauthorized: false       // Pengaturan SSL bawaan Railway kamu tetap aman
+  },
+  waitForConnections: true,
+  connectionLimit: 10,             // Membuka maksimal 10 jalur koneksi otomatis
+  queueLimit: 0,
+  enableKeepAlive: true,           // Mencegah MySQL memutus koneksi saat sepi request
+  keepAliveInitialDelay: 10000
 });
 
-db.connect((err) => {
+// Tes koneksi pool saat server pertama kali menyala
+db.query('SELECT 1', (err) => {
   if (err) {
     console.log('Database gagal connect:', err);
   } else {
-    console.log('Database berhasil connect!');
+    console.log('Database berhasil connect menggunakan Pool! 🚀');
   }
 });
 
